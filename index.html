@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstração Multimodal — Equipe 5</title>
+<style>
+  :root{
+    --preto:#080808;
+    --painel:#101010;
+    --borda:#242424;
+    --lima:#CCFF00;
+    --branco:#F2F2F2;
+    --mudo:#6E6E6E;
+    --alerta:#FF4D3D;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", "Courier New", monospace;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--preto);
+    background-image:
+      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size:44px 44px;
+    color:var(--branco);
+    font-family:var(--mono);
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .barra-topo{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 28px;
+    border-bottom:1px solid var(--borda);
+    background:#000;
+    font-size:13px;
+    letter-spacing:.14em;
+  }
+  .barra-topo .esq{color:var(--branco);}
+  .barra-topo .dir{color:var(--lima);}
+
+  .cabecalho{
+    padding:40px 28px 26px;
+    max-width:1360px;
+    margin:0 auto;
+  }
+  .eyebrow{
+    color:var(--lima);
+    font-size:12px;
+    letter-spacing:.22em;
+    margin:0 0 12px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(28px,5vw,54px);
+    font-weight:700;
+    letter-spacing:.02em;
+    line-height:1.02;
+  }
+  .subtitulo{
+    margin:14px 0 0;
+    color:var(--mudo);
+    max-width:60ch;
+    font-size:14px;
+  }
+
+  .palco{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+    gap:22px;
+    max-width:1360px;
+    margin:0 auto;
+    padding:0 28px 60px;
+  }
+  @media (max-width:940px){ .palco{grid-template-columns:1fr;} }
+
+  .bloco{
+    border:1px solid var(--borda);
+    background:var(--painel);
+    padding:22px;
+  }
+  .bloco + .bloco{margin-top:22px;}
+
+  .rotulo-bloco{
+    font-size:11px;
+    letter-spacing:.2em;
+    color:var(--mudo);
+    margin:0 0 16px;
+  }
+
+  /* ---------- entrada de texto ---------- */
+  textarea{
+    width:100%;
+    min-height:74px;
+    resize:vertical;
+    background:#000;
+    color:var(--branco);
+    border:1px solid var(--borda);
+    padding:13px 14px;
+    font-family:var(--mono);
+    font-size:16px;
+    line-height:1.45;
+  }
+  textarea:focus{outline:2px solid var(--lima); outline-offset:1px; border-color:var(--lima);}
+
+  .presets{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .preset{
+    background:transparent;
+    border:1px solid var(--borda);
+    color:var(--mudo);
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.06em;
+    padding:8px 12px;
+    cursor:pointer;
+  }
+  .preset:hover{border-color:var(--lima); color:var(--lima);}
+  .preset:focus-visible{outline:2px solid var(--lima); outline-offset:2px;}
+  .preset[aria-pressed="true"]{background:var(--lima); border-color:var(--lima); color:#000;}
+
+  /* ---------- controles de áudio ---------- */
+  .controle{margin-bottom:20px;}
+  .controle:last-child{margin-bottom:0;}
+  .linha-controle{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:7px;
+    font-size:13px;
+  }
+  .linha-controle .valor{color:var(--lima); font-variant-numeric:tabular-nums;}
+  .dica{display:block; color:var(--mudo); font-size:11.5px; margin-top:4px;}
+
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    width:100%; height:2px; background:var(--borda); cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:15px; height:15px; border-radius:50%;
+    background:var(--lima); border:3px solid #000;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:15px; height:15px; border-radius:50%;
+    background:var(--lima); border:3px solid #000;
+  }
+  input[type=range]:focus-visible{outline:2px solid var(--lima); outline-offset:6px;}
+
+  .semAudio{
+    display:flex; align-items:center; gap:9px;
+    margin-top:20px; padding-top:18px;
+    border-top:1px solid var(--borda);
+    font-size:13px; color:var(--mudo); cursor:pointer;
+  }
+  .semAudio input{accent-color:var(--lima); width:15px; height:15px;}
+
+  .desligado{opacity:.28; pointer-events:none;}
+
+  /* ---------- onda ---------- */
+  .onda{width:100%; height:78px; display:block; margin-top:6px;}
+  .onda-legenda{
+    display:flex; justify-content:space-between;
+    font-size:11px; color:var(--mudo); letter-spacing:.1em;
+  }
+
+  /* ---------- veredictos ---------- */
+  .veredictos{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  @media (max-width:560px){ .veredictos{grid-template-columns:1fr;} }
+
+  .cartao{
+    border:1px solid var(--borda);
+    background:var(--painel);
+    padding:22px;
+    display:flex; flex-direction:column;
+  }
+  .cartao .canal{font-size:11px; letter-spacing:.18em; color:var(--mudo); margin:0;}
+  .cartao .fonte{font-size:12px; color:var(--mudo); margin:5px 0 20px;}
+  .selo{
+    font-size:clamp(24px,3.4vw,38px);
+    font-weight:700;
+    letter-spacing:.03em;
+    line-height:1;
+    margin:0 0 6px;
+  }
+  .selo.pos{color:var(--lima);}
+  .selo.neg{color:var(--alerta);}
+  .selo.neu{color:var(--branco);}
+  .score{font-size:12px; color:var(--mudo); font-variant-numeric:tabular-nums;}
+  .cartao.destaque{border-color:var(--lima);}
+
+  .divergencia{
+    margin-top:18px; padding-top:14px;
+    border-top:1px dashed var(--borda);
+    font-size:12.5px; color:var(--lima);
+  }
+  .divergencia:empty{display:none;}
+
+  /* ---------- medidor de ironia ---------- */
+  .medidor{position:relative; height:26px; margin-top:12px; background:#000; border:1px solid var(--borda);}
+  .medidor .preenche{height:100%; background:var(--lima); width:0%; transition:width .18s linear;}
+  .medidor.acionado .preenche{background:var(--alerta);}
+  .medidor .limiar{
+    position:absolute; top:-5px; bottom:-5px; left:60%;
+    width:1px; background:var(--branco);
+  }
+  .medidor-legenda{display:flex; justify-content:space-between; margin-top:7px; font-size:11.5px; color:var(--mudo);}
+  .medidor-legenda strong{color:var(--branco); font-weight:400; font-variant-numeric:tabular-nums;}
+
+  /* ---------- evidências ---------- */
+  .fichas{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px; min-height:26px;}
+  .ficha{
+    font-size:12px; padding:4px 9px; border:1px solid var(--borda);
+    background:#000; color:var(--branco);
+  }
+  .ficha.mais{border-color:var(--lima); color:var(--lima);}
+  .ficha.menos{border-color:var(--alerta); color:var(--alerta);}
+  .ficha.vazio{border-style:dashed; color:var(--mudo);}
+  .ficha b{font-weight:700;}
+
+  /* ---------- faixa human-in-the-loop ---------- */
+  .faixa-humano{
+    margin-top:22px; padding:18px 20px;
+    border:1px solid var(--lima); background:rgba(204,255,0,.06);
+    display:none;
+  }
+  .faixa-humano.visivel{display:block;}
+  .faixa-humano p{margin:0; font-size:13.5px;}
+  .faixa-humano .titulo{color:var(--lima); letter-spacing:.16em; font-size:11px; margin-bottom:7px;}
+
+  .rodape{
+    max-width:1360px; margin:0 auto; padding:0 28px 50px;
+    color:var(--mudo); font-size:11.5px; letter-spacing:.1em;
+    border-top:1px solid var(--borda); padding-top:18px;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="barra-topo">
+  <span class="esq">Fatec Osasco</span>
+  <span class="dir">// EQUIPE 5 — PLN E O SER HUMANO</span>
+</div>
+
+<header class="cabecalho">
+  <p class="eyebrow">DEMONSTRAÇÃO AO VIVO</p>
+  <h1>UM CANAL<br>NÃO BASTA</h1>
+  <p class="subtitulo">Escreva uma frase e ajuste como ela foi dita. O sistema decide duas vezes:
+  lendo apenas o texto, e depois combinando texto com as pistas da voz.</p>
+</header>
+
+<main class="palco">
+
+  <!-- ============ COLUNA DE ENTRADA ============ -->
+  <section>
+    <div class="bloco">
+      <p class="rotulo-bloco">01 — CANAL DE TEXTO / O QUE FOI DITO</p>
+      <textarea id="frase" spellcheck="false" aria-label="Frase analisada">Adorei o atendimento, foi muito rápido!</textarea>
+      <div class="presets" id="presets"></div>
+      <p class="rotulo-bloco" style="margin:20px 0 8px;">TERMOS RECONHECIDOS NO LÉXICO</p>
+      <div class="fichas" id="fichas"></div>
+    </div>
+
+    <div class="bloco" id="blocoAudio">
+      <p class="rotulo-bloco">02 — CANAL DE ÁUDIO / COMO FOI DITO</p>
+
+      <div id="controlesAudio">
+        <div class="controle">
+          <div class="linha-controle">
+            <label for="tom">Variação de tom</label>
+            <span class="valor" id="tomV">0.20</span>
+          </div>
+          <input type="range" id="tom" min="0" max="1" step="0.01" value="0.20">
+          <span class="dica">Entonação exagerada, subindo e descendo — típica do sarcasmo.</span>
+        </div>
+
+        <div class="controle">
+          <div class="linha-controle">
+            <label for="along">Alongamento de vogal</label>
+            <span class="valor" id="alongV">0.10</span>
+          </div>
+          <input type="range" id="along" min="0" max="1" step="0.01" value="0.10">
+          <span class="dica">O "aaadorei" arrastado, esticando a sílaba tônica.</span>
+        </div>
+
+        <div class="controle">
+          <div class="linha-controle">
+            <label for="pausa">Pausa antes da frase</label>
+            <span class="valor" id="pausaV">0.00</span>
+          </div>
+          <input type="range" id="pausa" min="0" max="1" step="0.01" value="0.00">
+          <span class="dica">O silêncio carregado que antecede a ironia.</span>
+        </div>
+
+        <div class="onda-legenda"><span>SINAL</span><span>0,0s — 2,4s</span></div>
+        <svg class="onda" id="onda" viewBox="0 0 600 78" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="39" x2="600" y2="39" stroke="#242424" stroke-width="1"/>
+          <polyline id="ondaLinha" fill="none" stroke="#CCFF00" stroke-width="1.6" points=""/>
+        </svg>
+      </div>
+
+      <label class="semAudio">
+        <input type="checkbox" id="mudo">
+        Canal de áudio indisponível (só chegou o texto)
+      </label>
+    </div>
+  </section>
+
+  <!-- ============ COLUNA DE SAÍDA ============ -->
+  <section>
+    <div class="veredictos">
+      <article class="cartao">
+        <p class="canal">CANAL ÚNICO</p>
+        <p class="fonte">Só texto</p>
+        <p class="selo neu" id="seloTexto">—</p>
+        <p class="score" id="scoreTexto">score 0</p>
+      </article>
+
+      <article class="cartao destaque">
+        <p class="canal">MULTIMODAL</p>
+        <p class="fonte">Texto + voz</p>
+        <p class="selo neu" id="seloFinal">—</p>
+        <p class="score" id="scoreFinal">aguardando</p>
+        <div class="divergencia" id="divergencia"></div>
+      </article>
+    </div>
+
+    <div class="bloco" style="margin-top:22px;">
+      <p class="rotulo-bloco">03 — ÍNDICE DE IRONIA CALCULADO PELA VOZ</p>
+      <div class="medidor" id="medidor">
+        <div class="preenche" id="medidorPreenche"></div>
+        <div class="limiar"></div>
+      </div>
+      <div class="medidor-legenda">
+        <span>índice <strong id="ironiaV">0.12</strong></span>
+        <span>limiar de inversão <strong>0.60</strong></span>
+      </div>
+      <p class="dica" style="margin-top:14px;">Acima do limiar, com texto positivo, o áudio contradiz as palavras e o
+      veredicto se inverte. É a informação que nunca esteve escrita na frase.</p>
+    </div>
+
+    <div class="faixa-humano" id="faixaHumano">
+      <p class="titulo">HUMAN-IN-THE-LOOP</p>
+      <p>Confiança abaixo do limiar. Em vez de escolher um rótulo por chute, o sistema
+      encaminha este caso para uma pessoa decidir.</p>
+    </div>
+  </section>
+
+</main>
+
+<p class="rodape">Aprendizagem de Máquina // Karine Fernandes e Sarah Quinteiro // Fatec Osasco 2026</p>
+
+<script>
+/* ===================== MESMA LÓGICA DO SCRIPT PYTHON ===================== */
+
+const LEXICO = {
+  "adorei":+2, "ótimo":+2, "excelente":+2, "rápido":+1, "gostei":+1,
+  "maravilhoso":+2, "perfeito":+2, "recomendo":+1,
+  "péssimo":-2, "horrível":-2, "demorou":-1, "ruim":-1, "odiei":-2,
+  "cancelei":-1, "problema":-1
+};
+
+const IDIOMATICAS = {
+  "chutar o balde":-2,
+  "pagar o pato":-2,
+  "quebrar o galho":+1
+};
+
+const LIMIAR_IRONIA = 0.6;
+const LIMIAR_CONFIANCA = 1;
+
+function analisarTexto(frase){
+  let t = frase.toLowerCase();
+  let score = 0;
+  const achadas = [];
+
+  for(const [expr, peso] of Object.entries(IDIOMATICAS)){
+    if(t.includes(expr)){
+      score += peso;
+      achadas.push({termo:expr, peso, idiomatica:true});
+      t = t.split(expr).join(" ");
+    }
+  }
+
+  for(const p of t.replace(/[,.!?;:]/g," ").split(/\s+/)){
+    if(Object.prototype.hasOwnProperty.call(LEXICO, p)){
+      score += LEXICO[p];
+      achadas.push({termo:p, peso:LEXICO[p], idiomatica:false});
+    }
+  }
+  return {score, achadas};
+}
+
+function analisarAudio(p){
+  return Math.round((0.4*p.tom + 0.4*p.along + 0.2*p.pausa) * 100) / 100;
+}
+
+function rotular(score){
+  if(score > 0) return "POSITIVO";
+  if(score < 0) return "NEGATIVO";
+  return "NEUTRO";
+}
+
+function classificar(frase, pistas){
+  const {score, achadas} = analisarTexto(frase);
+  const r = {
+    soTexto: rotular(score), score, achadas,
+    ironia: null, final: rotular(score),
+    encaminharHumano: false, motivo: ""
+  };
+
+  if(pistas){
+    r.ironia = analisarAudio(pistas);
+    if(r.ironia >= LIMIAR_IRONIA && score > 0){
+      r.final = "NEGATIVO";
+      r.motivo = "O áudio contradiz o texto. Ironia detectada — vale o que a voz disse.";
+      return r;
+    }
+  }
+
+  if(Math.abs(score) < LIMIAR_CONFIANCA){
+    r.encaminharHumano = true;
+    r.motivo = "Sem evidência suficiente no texto para decidir sozinho.";
+  }
+  return r;
+}
+
+/* ============================ INTERFACE ============================ */
+
+const el = id => document.getElementById(id);
+const frase = el("frase"), mudo = el("mudo");
+const sliders = {tom: el("tom"), along: el("along"), pausa: el("pausa")};
+
+const CASOS = [
+  {nome:"Elogio sincero", frase:"Adorei o atendimento, foi muito rápido!",
+   tom:0.20, along:0.10, pausa:0.00, mudo:false},
+  {nome:"Mesma frase, com ironia", frase:"Adorei o atendimento, foi muito rápido!",
+   tom:0.90, along:0.80, pausa:0.70, mudo:false},
+  {nome:"Expressão idiomática", frase:"Depois de tanto problema resolvi chutar o balde",
+   tom:0.30, along:0.10, pausa:0.20, mudo:false},
+  {nome:"Ambígua, sem áudio", frase:"O sistema funcionou como sempre",
+   tom:0.20, along:0.10, pausa:0.00, mudo:true}
+];
+
+// botões de caso
+const presets = el("presets");
+CASOS.forEach((c, i) => {
+  const b = document.createElement("button");
+  b.className = "preset";
+  b.type = "button";
+  b.textContent = String(i+1).padStart(2,"0") + " · " + c.nome;
+  b.setAttribute("aria-pressed","false");
+  b.addEventListener("click", () => {
+    frase.value = c.frase;
+    sliders.tom.value = c.tom;
+    sliders.along.value = c.along;
+    sliders.pausa.value = c.pausa;
+    mudo.checked = c.mudo;
+    marcarPreset(i);
+    atualizar();
+  });
+  presets.appendChild(b);
+});
+
+function marcarPreset(ativo){
+  [...presets.children].forEach((b, i) =>
+    b.setAttribute("aria-pressed", i === ativo ? "true" : "false"));
+}
+
+// desenha a "forma de onda" a partir das pistas
+function desenharOnda(p, ativo){
+  const pts = [];
+  const inicioFala = 40 + p.pausa * 150;      // pausa empurra o início
+  const compr = 1 + p.along * 3.2;            // alongamento estica o ciclo
+  const amp = 4 + p.tom * 30;                 // variação de tom = amplitude
+
+  for(let x = 0; x <= 600; x += 3){
+    let y = 39;
+    if(x > inicioFala){
+      const fase = (x - inicioFala) / (14 * compr);
+      const env = Math.min(1, (x - inicioFala) / 45) *
+                  Math.min(1, (600 - x) / 60);
+      y = 39 - Math.sin(fase) * amp * env * (0.6 + 0.4*Math.sin(fase/3.1));
+    }
+    pts.push(x + "," + y.toFixed(1));
+  }
+  const linha = el("ondaLinha");
+  linha.setAttribute("points", pts.join(" "));
+  linha.setAttribute("stroke", ativo ? "#FF4D3D" : "#CCFF00");
+}
+
+function atualizar(){
+  // valores numéricos dos sliders
+  const p = {
+    tom: parseFloat(sliders.tom.value),
+    along: parseFloat(sliders.along.value),
+    pausa: parseFloat(sliders.pausa.value)
+  };
+  el("tomV").textContent = p.tom.toFixed(2);
+  el("alongV").textContent = p.along.toFixed(2);
+  el("pausaV").textContent = p.pausa.toFixed(2);
+
+  const semAudio = mudo.checked;
+  el("controlesAudio").classList.toggle("desligado", semAudio);
+
+  const r = classificar(frase.value, semAudio ? null : p);
+
+  // fichas do léxico
+  const fichas = el("fichas");
+  fichas.innerHTML = "";
+  if(r.achadas.length === 0){
+    const f = document.createElement("span");
+    f.className = "ficha vazio";
+    f.textContent = "nenhum termo do léxico nesta frase";
+    fichas.appendChild(f);
+  } else {
+    r.achadas.forEach(a => {
+      const f = document.createElement("span");
+      f.className = "ficha " + (a.peso > 0 ? "mais" : "menos");
+      f.innerHTML = a.termo + (a.idiomatica ? " ⟨idiom⟩ " : " ") +
+                    "<b>" + (a.peso > 0 ? "+" : "") + a.peso + "</b>";
+      fichas.appendChild(f);
+    });
+  }
+
+  // cartão texto
+  const st = el("seloTexto");
+  st.textContent = r.soTexto;
+  st.className = "selo " + classeSelo(r.soTexto);
+  el("scoreTexto").textContent = "score " + (r.score > 0 ? "+" : "") + r.score;
+
+  // cartão multimodal
+  const sf = el("seloFinal");
+  if(semAudio){
+    sf.textContent = r.soTexto;
+    sf.className = "selo " + classeSelo(r.soTexto);
+    el("scoreFinal").textContent = "sem segundo canal";
+  } else {
+    sf.textContent = r.final;
+    sf.className = "selo " + classeSelo(r.final);
+    el("scoreFinal").textContent = r.final === r.soTexto
+      ? "os dois canais concordam"
+      : "os canais divergem";
+  }
+  el("divergencia").textContent =
+    (!semAudio && r.final !== r.soTexto) ? r.motivo : "";
+
+  // medidor de ironia
+  const ironia = semAudio ? 0 : analisarAudio(p);
+  const acionado = !semAudio && ironia >= LIMIAR_IRONIA;
+  el("medidorPreenche").style.width = (ironia * 100) + "%";
+  el("medidor").classList.toggle("acionado", acionado);
+  el("ironiaV").textContent = semAudio ? "—" : ironia.toFixed(2);
+
+  desenharOnda(semAudio ? {tom:0, along:0, pausa:0} : p, acionado);
+
+  // faixa human-in-the-loop
+  el("faixaHumano").classList.toggle("visivel", r.encaminharHumano);
+}
+
+function classeSelo(rot){
+  if(rot === "POSITIVO") return "pos";
+  if(rot === "NEGATIVO") return "neg";
+  return "neu";
+}
+
+// eventos
+[frase, mudo, ...Object.values(sliders)].forEach(c => {
+  c.addEventListener("input", () => { marcarPreset(-1); atualizar(); });
+});
+
+marcarPreset(0);
+atualizar();
+</script>
+</body>
+</html>
