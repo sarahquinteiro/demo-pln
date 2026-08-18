@@ -1,7 +1,6 @@
 # Demonstração Multimodal — PLN e sua relação com o ser humano
 
-Equipe 5 · Aprendizagem de Máquina · Fatec Osasco · 2026
-Karine Fernandes e Sarah Quinteiro
+Equipe 5 · Processamento de Linguagem Natural · Fatec Osasco · 2026
 
 Modelo que analisa a mesma frase de dois jeitos — lendo só o texto e combinando
 texto com voz — para mostrar que a ironia não está nas palavras.
